@@ -95,7 +95,7 @@ jobs:
           path: blender.tar.xz
           key: blender-4.2.23-linux-x64-v1
       - name: Tools
-        timeout-minutes: 12
+        timeout-minutes: 30
         env:
           ENCODE: ${{ inputs.encode }}
         run: |
@@ -110,6 +110,14 @@ jobs:
               timeout 120 sudo apt-get update -y -o Acquire::Retries=2 && timeout 300 sudo apt-get install -y --no-install-recommends $need && break
               echo "apt attempt $i failed, retrying"; sleep 5
             done
+          fi
+          if [ -n "$ENCODE" ] && ! command -v ffmpeg >/dev/null 2>&1; then
+            for i in 1 2 3 4; do
+              timeout 120 python3 -m pip install -q --user --break-system-packages imageio-ffmpeg && break
+              echo "pip attempt $i failed, retrying"; sleep 10
+            done
+            sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+            ffmpeg -version | head -1
           fi
           if [ ! -s blender.tar.xz ]; then
             BASE=https://download.blender.org/release/Blender4.2
