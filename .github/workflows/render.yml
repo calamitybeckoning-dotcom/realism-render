@@ -188,7 +188,7 @@ jobs:
         with:
           name: sealed-${{ matrix.id }}
           path: out
-          retention-days: 2
+          retention-days: 14
           compression-level: 0
 
   collect:
@@ -205,5 +205,5 @@ jobs:
         with:
           name: result
           path: all
-          retention-days: 2
+          retention-days: 14
           compression-level: 0
